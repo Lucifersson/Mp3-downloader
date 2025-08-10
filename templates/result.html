@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Resultados de descarga</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v=STATIC_VERSION) }}">
+</head>
+<body>
+  <div class="container">
+    <h1>Resultados</h1>
+    <p class="subtitle">Proceso para la playlist (ID de tarea: {{ job_id }})</p>
+
+    <div class="summary">
+      <strong>Completadas:</strong> {{ ok }} / {{ total }}
+      {% if zip_url %}
+        <a class="btn" href="{{ zip_url }}">Descargar ZIP</a>
+      {% endif %}
+      <a class="btn secondary" href="{{ url_for('index') }}">Nueva descarga</a>
+    </div>
+
+    <ul class="results">
+      {% for r in results %}
+        <li class="result {{ 'ok' if r.success else 'fail' }}">
+          <div class="title">{{ r.query }}</div>
+          <div class="actions">
+            {% if r.success %}
+              <a href="{{ r.file_url }}" class="link">Descargar MP3</a>
+            {% else %}
+              <span class="error">{{ r.error }}</span>
+            {% endif %}
+          </div>
+        </li>
+      {% endfor %}
+    </ul>
+
+    <footer>
+      <p class="disclaimer">
+        Aviso: respeta los términos de servicio de Spotify y YouTube. Descarga contenido solo si tienes derecho a hacerlo.
+      </p>
+    </footer>
+  </div>
+</body>
+</html>

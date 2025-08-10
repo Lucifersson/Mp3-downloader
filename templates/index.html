@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Descargar MP3 desde playlist de Spotify</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v=STATIC_VERSION) }}">
+</head>
+<body>
+  <div class="container">
+    <h1>Descargar MP3 desde una playlist de Spotify</h1>
+    <p class="subtitle">Pega el enlace de una playlist pública de Spotify. Buscaremos cada canción en YouTube y descargaremos el audio como MP3.</p>
+
+    {% if message %}
+      <div class="alert success">{{ message }}</div>
+    {% endif %}
+
+    {% if error %}
+      <div class="alert error">{{ error }}</div>
+    {% endif %}
+
+    {% if missing_env and missing_env|length > 0 %}
+      <div class="alert warn">
+        Faltan variables de entorno necesarias: {{ ', '.join(missing_env) }}.
+        Puedes introducirlas a continuación y las guardaremos por ti.
+      </div>
+
+      <form method="post" action="{{ url_for('save_credentials') }}" class="card">
+        <label for="spotify_client_id">Spotify Client ID</label>
+        <input type="text" id="spotify_client_id" name="spotify_client_id" placeholder="p.ej. 1234567890abcdef..." required>
+
+        <label for="spotify_client_secret">Spotify Client Secret</label>
+        <input type="password" id="spotify_client_secret" name="spotify_client_secret" placeholder="Tu Client Secret" required>
+
+        <button type="submit">Guardar credenciales</button>
+        <small class="muted">Se guardarán en un archivo .env local y se usarán inmediatamente.</small>
+      </form>
+    {% else %}
+      <details class="card">
+        <summary><strong>Actualizar credenciales de Spotify (opcional)</strong></summary>
+        <form method="post" action="{{ url_for('save_credentials') }}" style="margin-top:10px; display:flex; flex-direction:column; gap:12px;">
+          <label for="spotify_client_id2">Spotify Client ID</label>
+          <input type="text" id="spotify_client_id2" name="spotify_client_id" placeholder="Nuevo Client ID">
+
+          <label for="spotify_client_secret2">Spotify Client Secret</label>
+          <input type="password" id="spotify_client_secret2" name="spotify_client_secret" placeholder="Nuevo Client Secret">
+
+          <button type="submit">Actualizar</button>
+        </form>
+      </details>
+    {% endif %}
+
+    <form method="post" action="{{ url_for('process') }}" class="card" style="margin-top: 12px;">
+      <label for="playlist_url">Enlace de la playlist de Spotify</label>
+      <input type="url" id="playlist_url" name="playlist_url"
+             placeholder="https://open.spotify.com/playlist/..."
+             required>
+      <button type="submit">Descargar MP3s</button>
+    </form>
+
+    <details class="help">
+      <summary>Ayuda</summary>
+      <ul>
+        <li>La playlist debe ser pública o compartible sin autenticación.</li>
+        <li>Si no has configurado tus claves de Spotify, la página te pedirá que las introduzcas y las guardará automáticamente en <code>.env</code>.</li>
+        <li>Es necesario tener FFmpeg instalado y accesible desde el PATH.</li>
+        <li>Las canciones se guardarán en la carpeta <code>downloads/</code> dentro del proyecto.</li>
+      </ul>
+    </details>
+
+    {% if not ffmpeg_ok %}
+      <div class="alert warn" style="margin-top:12px;">
+        {{ ffmpeg_msg or 'FFmpeg no está disponible en el sistema.' }}
+      </div>
+    {% endif %}
+
+    <footer>
+      <p class="disclaimer">
+        Aviso: respeta los términos de servicio de Spotify y YouTube. Descarga contenido solo si tienes derecho a hacerlo.
+      </p>
+    </footer>
+  </div>
+</body>
+</html>
