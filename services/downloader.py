@@ -19,15 +19,22 @@ def ensure_ffmpeg_available() -> Tuple[bool, str]:
     return True, 'OK'
 
 
-def download_track_mp3(query: str, output_dir: Path) -> Optional[str]:
+def download_track_mp3(query: str, output_dir: Path, filename_prefix: Optional[str] = None) -> Optional[str]:
     """
     Busca en YouTube usando yt-dlp y descarga el mejor audio, convirtiéndolo a MP3 con FFmpeg.
     Devuelve la ruta del archivo MP3 generado o None si falla.
+
+    - output_dir: carpeta donde se guardará el MP3.
+    - filename_prefix: prefijo opcional (por ejemplo, "001 - ") para evitar colisiones en una carpeta única.
     """
     from yt_dlp import YoutubeDL
 
     out_dir = Path(output_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
+
+    prefix = filename_prefix or ''
+    # Compose output template with optional prefix for uniqueness
+    outtmpl = str(out_dir / f"{prefix}%(title).200s.%(ext)s")
 
     ydl_opts = {
         'format': 'bestaudio/best',
@@ -36,7 +43,7 @@ def download_track_mp3(query: str, output_dir: Path) -> Optional[str]:
             'preferredcodec': 'mp3',
             'preferredquality': '192',
         }],
-        'outtmpl': str(out_dir / '%(title).200s.%(ext)s'),
+        'outtmpl': outtmpl,
         'restrictfilenames': True,
         'noplaylist': True,
         'quiet': True,
@@ -66,7 +73,7 @@ def download_track_mp3(query: str, output_dir: Path) -> Optional[str]:
         # extract_info returns info dict; we rely on filesystem scan to find final MP3
         ydl.extract_info(search_url, download=True)
 
-    # Find the newest MP3 in the directory (one per track_dir)
+    # Find the newest MP3 in the directory (one per job_dir)
     candidates = list(out_dir.glob('*.mp3'))
     if candidates:
         candidates.sort(key=lambda p: p.stat().st_mtime, reverse=True)

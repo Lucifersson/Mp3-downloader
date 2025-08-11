@@ -135,20 +135,16 @@ def process():
 
     results = []
 
-    # Download each track
+    # Download each track into the same job_dir, prefixing filenames to avoid collisions
     for idx, t in enumerate(tracks, start=1):
         title = t.get('title') or 'Unknown Title'
         artists = t.get('artists') or []
         artists_joined = ', '.join(artists) if isinstance(artists, list) else str(artists)
         query = f"{title} - {artists_joined}" if artists_joined else title
 
-        # Create a per-track directory to avoid filename clashes and detect output easily
-        track_dir_name = f"{idx:03d}"
-        track_dir = job_dir / track_dir_name
-        track_dir.mkdir(parents=True, exist_ok=True)
-
         try:
-            file_path = download_track_mp3(query=query, output_dir=track_dir)
+            prefix = f"{idx:03d} - "
+            file_path = download_track_mp3(query=query, output_dir=job_dir, filename_prefix=prefix)
             if file_path and Path(file_path).exists():
                 rel_path = Path(file_path).relative_to(DOWNLOADS_DIR)
                 results.append({
